@@ -1,0 +1,21 @@
+{
+ "grupo": {
+  "lectura": [
+   "Ejemplo con datos inventados.",
+   "Puntos débiles comunes: división con resto (6a, 6b), inventar un problema (7b) y decidir (8c).",
+   "Dos perfiles: el alumnado 5 y 6 domina el examen; el resto necesita refuerzo."
+  ]
+ },
+ "alumnos": {
+  "Alumno 1": {
+   "domina": "Números naturales y problemas de un paso.",
+   "refuerzo": "División con resto, inventar y decidir.",
+   "hoja": "Refuerzo."
+  },
+  "Alumno 5": {
+   "domina": "Todo el examen.",
+   "refuerzo": "Nada que reforzar.",
+   "hoja": "Ampliación."
+  }
+ }
+}
