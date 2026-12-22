@@ -1,98 +1,197 @@
 # -*- coding: utf-8 -*-
 """
-Script de generación de documentos ODT para exámenes (Modelo de práctica, Examen, Solucionario).
-Utiliza python-docx para componer la estructura y LibreOffice (soffice) para la conversión a ODT.
-"""
-import sys
-import os
-import json
-import subprocess
-import argparse
-from docx import Document
-from docx.shared import Pt, Inches, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+Genera los tres documentos ODT de un examen: Modelo de práctica, Examen y Solucionario.
+Compone con python-docx y convierte con LibreOffice (soffice).
 
-def crear_documento_base():
+Uso: python3 generar_odt.py --input examen.json --output-dir examenes/
+Formato del JSON: ver SKILL.md y assets/ejemplo/examen.json.
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml.ns import qn
+from docx.shared import Cm, Pt, RGBColor
+
+LINEA = "." * 110
+NOTA_MODELO = ("Este modelo se parece mucho al examen. Practicar ayuda: ¡ánimo! "
+               "Recuerda revisar las pistas si te atascas.")
+
+
+def validar(data):
+    """Devuelve la lista de problemas del JSON; vacía si se puede generar."""
+    errores = []
+    for clave in ("ejercicios", "modelo_practica"):
+        if not data.get(clave):
+            errores.append(f"falta '{clave}' (el modelo de práctica necesita ejercicios propios, distintos del examen)")
+    total = 0.0
+    for clave in ("ejercicios", "modelo_practica"):
+        for i, ej in enumerate(data.get(clave) or [], 1):
+            if not ej.get("apartados"):
+                errores.append(f"{clave}, ejercicio {i}: sin apartados")
+            for ap in ej.get("apartados") or []:
+                donde = f"{clave} {i}{ap.get('letra', '')}"
+                if not ap.get("texto"):
+                    errores.append(f"{donde}: falta 'texto'")
+                if not ap.get("solucion"):
+                    errores.append(f"{donde}: falta 'solucion'")
+                if clave == "ejercicios":
+                    faltan = [c for c in ("puntos", "contenido", "criterio", "dok") if c not in ap]
+                    if faltan:
+                        errores.append(f"{donde}: falta {', '.join(faltan)}")
+                    total += float(ap.get("puntos", 0))
+    if data.get("ejercicios") and abs(total - 10) > 0.001:
+        errores.append(f"los puntos del examen suman {total:g}, no 10")
+    return errores
+
+
+def num(x):
+    return f"{float(x):g}".replace(".", ",")
+
+
+def documento():
     doc = Document()
-    # Configurar márgenes A4
-    for section in doc.sections:
-        section.top_margin = Inches(1)
-        section.bottom_margin = Inches(1)
-        section.left_margin = Inches(1)
-        section.right_margin = Inches(1)
+    for s in doc.sections:
+        s.page_width, s.page_height = Cm(21), Cm(29.7)
+        s.top_margin = s.bottom_margin = s.left_margin = s.right_margin = Cm(2.5)
+    estilo = doc.styles["Normal"]
+    estilo.font.name = "Liberation Serif"
+    estilo.font.size = Pt(11)
+    estilo.paragraph_format.line_spacing = 1.15
+    lang = estilo.element.get_or_add_rPr().makeelement(qn("w:lang"), {qn("w:val"): "es-ES"})
+    estilo.element.get_or_add_rPr().append(lang)
     return doc
 
-def generar_odt_desde_json(json_path, output_dir):
-    if not os.path.exists(json_path):
-        print(f"❌ Error: No se encuentra el archivo de datos {json_path}")
-        sys.exit(1)
 
-    with open(json_path, 'r', encoding='utf-8') as f:
+def parrafo(doc, texto, size=None, negrita=False, cursiva=False, centrado=False, gris=False):
+    p = doc.add_paragraph()
+    if centrado:
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r = p.add_run(texto)
+    r.bold, r.italic = negrita, cursiva
+    if size:
+        r.font.size = Pt(size)
+    if gris:
+        r.font.color.rgb = RGBColor(90, 90, 90)
+    return p
+
+
+def tabla(doc, titulo, cabecera, filas):
+    parrafo(doc, titulo, size=12, negrita=True)
+    t = doc.add_table(rows=1, cols=len(cabecera))
+    t.style = "Table Grid"
+    for celda, texto in zip(t.rows[0].cells, cabecera):
+        celda.text = texto
+        celda.paragraphs[0].runs[0].bold = True
+    for fila in filas:
+        for celda, texto in zip(t.add_row().cells, fila):
+            celda.text = str(texto)
+
+
+def cabecera(doc, data, subtitulo):
+    asignatura = " · ".join(x for x in (data.get("asignatura", "Materia"), data.get("curso")) if x)
+    parrafo(doc, f"{data.get('institucion', 'Kit Docente con IA')} — {asignatura}", size=14, negrita=True, centrado=True)
+    parrafo(doc, f"{subtitulo}: {data.get('titulo', 'Tema')}", size=12, centrado=True, gris=True)
+
+
+def ejercicios(doc, lista, puntos=False, huecos=False, pistas=False, soluciones=False):
+    for i, ej in enumerate(lista, 1):
+        parrafo(doc, f"Ejercicio {i}: {ej.get('enunciado', '')}", negrita=True).paragraph_format.keep_with_next = True
+        for j, ap in enumerate(ej["apartados"]):
+            letra = ap.get("letra") or "abcdefghij"[j]
+            p = parrafo(doc, f"{letra}) {ap['texto']}")
+            if puntos:
+                p.add_run(f"  [{num(ap['puntos'])} ptos]").italic = True
+            if pistas and ap.get("pista"):
+                parrafo(doc, f"Pista: {ap['pista']}", cursiva=True, gris=True)
+            if soluciones:
+                parrafo(doc, f"Solución: {ap['solucion']}")
+            if huecos:
+                for _ in range(int(ap.get("lineas", 3))):
+                    parrafo(doc, LINEA, gris=True)
+
+
+def modelo(data):
+    doc = documento()
+    cabecera(doc, data, "Modelo de Práctica")
+    parrafo(doc, NOTA_MODELO, cursiva=True)
+    ejercicios(doc, data["modelo_practica"], huecos=True, pistas=True)
+    return doc
+
+
+def examen(data):
+    doc = documento()
+    cabecera(doc, data, "Prueba de Evaluación")
+    parrafo(doc, "Apellidos: ______________________________   Nombre: ____________________")
+    parrafo(doc, "Fecha: ________________   Convocatoria: ________________")
+    calculadora = "permitida" if data.get("calculadora") else "no permitida"
+    instrucciones = data.get("instrucciones") or "Lee cada enunciado con calma y escribe los pasos."
+    duracion = f"Duración: {data['duracion']} minutos. " if data.get("duracion") else ""
+    parrafo(doc, f"{duracion}Calculadora {calculadora}. {instrucciones}", cursiva=True)
+    ejercicios(doc, data["ejercicios"], puntos=True, huecos=True, pistas=True)
+    return doc
+
+
+def solucionario(data):
+    doc = documento()
+    cabecera(doc, data, "Solucionario y Criterios de Calificación")
+    ejercicios(doc, data["ejercicios"], puntos=True, soluciones=True)
+    parrafo(doc, "Soluciones del modelo de práctica", size=12, negrita=True)
+    ejercicios(doc, data["modelo_practica"], soluciones=True)
+
+    plano = [(i, ap.get("letra") or "abcdefghij"[j], ap) for i, ej in enumerate(data["ejercicios"], 1)
+             for j, ap in enumerate(ej["apartados"])]
+    tabla(doc, "Tabla 1 · Plano del examen", ["Ejercicio", "Apartado", "Puntos", "Contenido", "Criterio", "DOK"],
+          [[i, l, num(a["puntos"]), a["contenido"], a["criterio"], a["dok"]] for i, l, a in plano])
+    for titulo, campo, nombres in (("Tabla 2 · Criterios de evaluación", "criterio", data.get("criterios", {})),
+                                   ("Tabla 3 · Contenidos evaluados", "contenido", data.get("contenidos", {}))):
+        filas = []
+        for clave in dict.fromkeys(a[campo] for _, _, a in plano):
+            suyos = [(i, l, a) for i, l, a in plano if a[campo] == clave]
+            filas.append([clave, nombres.get(clave, ""), ", ".join(f"{i}{l}" for i, l, _ in suyos),
+                          num(sum(float(a["puntos"]) for _, _, a in suyos))])
+        tabla(doc, titulo, ["Código", "Descripción", "Apartados", "Puntos"], filas)
+    return doc
+
+
+def generar(json_path, output_dir):
+    with open(json_path, "r", encoding="utf-8") as f:
         data = json.load(f)
+    errores = validar(data)
+    if errores:
+        sys.exit("❌ No se genera nada:\n  - " + "\n  - ".join(errores))
+    if not shutil.which("soffice"):
+        sys.exit("❌ No se encuentra LibreOffice (soffice).")
 
     os.makedirs(output_dir, exist_ok=True)
-    base_name = data.get("slug", "examen")
+    slug = data.get("slug", "examen")
+    with tempfile.TemporaryDirectory() as tmp:
+        rutas = []
+        for prefijo, componer in (("Modelo_practica", modelo), ("Examen", examen), ("Solucionario", solucionario)):
+            ruta = os.path.join(tmp, f"{prefijo}_{slug}.docx")
+            componer(data).save(ruta)
+            rutas.append(ruta)
+        for ruta in rutas:
+            r = subprocess.run(["soffice", "--headless", "--convert-to", "odt", "--outdir", tmp, ruta],
+                               capture_output=True, text=True)
+            odt = ruta[:-5] + ".odt"
+            if r.returncode != 0 or not os.path.exists(odt):
+                sys.exit(f"❌ Falló la conversión de {os.path.basename(ruta)}: {r.stderr or r.stdout}")
+        for ruta in rutas:
+            destino = os.path.join(output_dir, os.path.basename(ruta)[:-5] + ".odt")
+            shutil.move(ruta[:-5] + ".odt", destino)
+            print(f"✓ Generado: {destino}")
 
-    # Generar los 3 documentos
-    tipos = [
-        ("Modelo_practica", "Modelo de Práctica para el Alumnado"),
-        ("Examen", "Prueba de Evaluación Oficial"),
-        ("Solucionario", "Solucionario y Criterios de Calificación")
-    ]
-
-    docx_paths = []
-    for prefix, subtitulo in tipos:
-        doc = crear_documento_base()
-        
-        # Cabecera
-        p_title = doc.add_paragraph()
-        p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r_title = p_title.add_run(f"{data.get('institucion', 'Kit Docente con IA')} — {data.get('asignatura', 'Materia')}")
-        r_title.bold = True
-        r_title.font.size = Pt(14)
-        
-        p_sub = doc.add_paragraph()
-        p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r_sub = p_sub.add_run(f"{subtitulo}: {data.get('titulo', 'Tema')}")
-        r_sub.font.size = Pt(12)
-        r_sub.font.color.rgb = RGBColor(90, 90, 90)
-
-        doc.add_paragraph() # Separador
-
-        # Contenido de ejemplo basado en el JSON
-        for i, ej in enumerate(data.get("ejercicios", []), 1):
-            p_ej = doc.add_paragraph()
-            r_ej = p_ej.add_run(f"Ejercicio {i}: {ej.get('enunciado', '')}")
-            r_ej.bold = True
-            
-            for apto in ej.get("apartados", []):
-                p_ap = doc.add_paragraph(style='List Bullet')
-                p_ap.add_run(f"{apto.get('letra', 'a')}) {apto.get('texto', '')} ")
-                if prefix != "Modelo_practica":
-                    r_pt = p_ap.add_run(f"[{apto.get('puntos', 1.0)} ptos]")
-                    r_pt.italic = True
-
-        # Guardar DOCX temporal
-        docx_path = os.path.join(output_dir, f"{prefix}_{base_name}.docx")
-        doc.save(docx_path)
-        docx_paths.append(docx_path)
-
-    # Convertir a ODT con soffice
-    print("Convertiendo documentos a formato ODT...")
-    for docx_p in docx_paths:
-        cmd = ["soffice", "--headless", "--convert-to", "odt", docx_p, "--outdir", output_dir]
-        res = subprocess.run(cmd, capture_output=True, text=True)
-        if res.returncode == 0:
-            odt_p = docx_p.replace(".docx", ".odt")
-            print(f"✓ Generado: {odt_p}")
-            # Eliminar temporal docx
-            os.remove(docx_p)
-        else:
-            print(f"⚠️ Advertencia en conversión de {docx_p}: {res.stderr}")
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Generador ODT de Exámenes")
+    parser = argparse.ArgumentParser(description="Generador ODT de exámenes")
     parser.add_argument("--input", required=True, help="Archivo JSON con los datos del examen")
     parser.add_argument("--output-dir", default="examenes", help="Carpeta de salida")
     args = parser.parse_args()
-    generar_odt_desde_json(args.input, args.output_dir)
+    generar(args.input, args.output_dir)

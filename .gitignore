@@ -12,7 +12,8 @@ __pycache__/
 .vscode/
 .idea/
 
-# Nota: Dejamos examenes/ e informes/ con .gitkeep o permitidos si se quieren versionar ejemplos,
-# pero excluimos archivos temporales generados
-examenes/*.docx
-informes/*.docx
+# Las salidas llevan datos del alumnado: nunca se versionan.
+examenes/*
+!examenes/.gitkeep
+informes/*
+!informes/.gitkeep

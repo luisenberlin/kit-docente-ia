@@ -56,7 +56,6 @@ requiredMeta.forEach(k => {
   else ok(`meta.${k} presente`);
 });
 
-if (!['3eso', '1bach'].includes(data.meta?.course)) err(`meta.course debe ser "3eso" o "1bach" (es "${data.meta?.course}")`);
 
 if (!data.CONFIG?.key) err('CONFIG.key faltante (necesario para localStorage)');
 else {
@@ -65,7 +64,7 @@ else {
   // La clave debe ser única entre los recursos de la misma carpeta (comparten localStorage)
   const dir = path.dirname(absPath);
   fs.readdirSync(dir).filter(f => /^data-.*\.js$/.test(f) && f !== path.basename(absPath)).forEach(f => {
-    const m = fs.readFileSync(path.join(dir, f), 'utf8').match(/"key"\s*:\s*"([^"]+)"/);
+    const m = fs.readFileSync(path.join(dir, f), 'utf8').match(/["']?\bkey["']?\s*:\s*["']([^"']+)["']/);
     if (m && m[1] === data.CONFIG.key) err(`CONFIG.key "${m[1]}" duplicada en ${f}: los dos recursos compartirían el progreso`);
   });
 }

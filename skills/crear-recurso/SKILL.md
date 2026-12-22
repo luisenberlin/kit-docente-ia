@@ -44,6 +44,7 @@ window.STUDY_DATA = {
     subject: "Nombre de la Asignatura",
     course: "Código o nivel (ej: 3eso, 1bach, primaria)",
     color: "#2563EB", // Color de acento CSS en hex
+    icon: "book-open", // obligatorio; el mismo que en recursos.json
     description: "Descripción breve del contenido"
   },
   CONFIG: {
@@ -54,22 +55,30 @@ window.STUDY_DATA = {
     ]
   },
   SECS: [
+    // { id, tema (número de CONFIG.temas), name, short }
     { id: "1.1", tema: 1, name: "1.1 Nombre completo", short: "Etiqueta corta" }
   ],
   MCr: [
-    // [secId, "Pregunta", ["Opción A", "Opción B", "Opción C", "Opción D"], "Explicación breve de la respuesta correcta"]
+    // [secId, pregunta, [4 opciones: LA PRIMERA ES LA CORRECTA, el motor las baraja], explicación]
+    ["1.1", "¿Cuál es la unidad de densidad en el SI?", ["kg/m³", "kg", "m³", "N/m²"], "La densidad es masa entre volumen."]
   ],
   VFr: [
-    // [secId, "Afirmación para evaluar", true_o_false, "Explicación de por qué es verdadero o falso"]
+    // [secId, afirmación, true o false, explicación]
+    ["1.1", "La densidad depende del tamaño del objeto.", false, "Es una propiedad característica de la sustancia."]
   ],
   CARDr: [
-    // [secId, "Concepto o término", "Definición clara y sintética"]
+    // [secId, concepto, definición]
+    ["1.1", "Densidad", "Masa por unidad de volumen."]
   ],
   OPENr: [
-    // [secId, "Pregunta de desarrollo", "Modelo de respuesta esperado", ["palabra_clave1", "palabra_clave2"]]
+    // [secId, pregunta, respuesta modelo, [[idea, [palabras que la delatan]], ...]]
+    ["1.1", "¿Por qué flota el hielo?", "Porque es menos denso que el agua líquida.",
+      [["densidad", ["denso", "densidad"]]]]
   ],
   SORTr: [
-    // [secId, "Concepto o elemento", "Categoría A", "Categoría B", ...]
+    // [secId, título, consigna, [categorías], [[elemento, índice de su categoría empezando en 0], ...]]
+    ["1.1", "Cambios físicos y químicos", "Clasifica cada fenómeno:", ["Físico", "Químico"],
+      [["Hervir agua", 0], ["Quemar papel", 1]]]
   ]
 };
 ```
@@ -84,63 +93,14 @@ window.STUDY_DATA = {
 
 ### B. Archivo HTML (`web/contenidos/<slug>.html`)
 
-Genera el archivo HTML usando la plantilla base `web/tools/templates/recurso.html`:
+Copia la plantilla `web/tools/templates/recurso.html` sin cambiar su estructura y sustituye solo estos marcadores:
 
-```html
-<!doctype html>
-<lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Título del Recurso</title>
-  <script>
-    (function() {
-      try {
-        var theme = localStorage.getItem('kitdocente:theme') || 'auto';
-        var root = document.documentElement;
-        if (theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-          root.setAttribute('data-theme', 'dark');
-        } else {
-          root.setAttribute('data-theme', 'light');
-        }
-      } catch (e) {}
-    })();
-  </script>
-  <link rel="stylesheet" href="../shared/styles/study.css">
-  <style>
-    :root {
-      --subject-color: #2563EB;
-      --subject-ink: #FFFFFF;
-    }
-  </style>
-</head>
-<body>
-  <header class="sitebar">
-    <nav class="crumbs" aria-label="Navegación">
-      <a href="../index.html">Inicio</a><span class="crumbs__sep">/</span>
-      <span id="crumb-level">Asignatura</span><span class="crumbs__sep">/</span>
-      <span id="crumb-current" aria-current="page">Tema</span>
-    </nav>
-    <button id="theme-toggle" class="themebtn" type="button" aria-label="Cambiar tema">
-      🌓
-    </button>
-  </header>
-
-  <div id="app"></div>
-
-  <script src="data-<slug>.js"></script>
-  <script src="../shared/scripts/study-engine.js"></script>
-  <script src="../shared/scripts/theme.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      if (window.StudyEngine && window.STUDY_DATA) {
-        window.StudyEngine.init('#app', window.STUDY_DATA);
-      }
-    });
-  </script>
-</body>
-</html>
-```
+| Marcador | Valor |
+|---|---|
+| `{{TITLE}}` | Título del recurso |
+| `{{SLUG}}` | El `<slug>` |
+| `{{SUBJECT_COLOR}}` | El color de acento (`meta.color`) |
+| `{{SUBJECT_INK}}` | Color del texto sobre el acento (normalmente `#FFFFFF`) |
 
 ---
 

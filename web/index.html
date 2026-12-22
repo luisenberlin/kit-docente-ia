@@ -22,6 +22,19 @@
   <link rel="stylesheet" href="shared/styles/base.css">
   <link rel="stylesheet" href="shared/styles/components.css">
   <style>
+    :root {
+      --bg-card: var(--bg-base);
+      --text-main: var(--text-primary);
+      --text-muted: var(--text-secondary);
+      --color-primary: var(--color-tic);
+    }
+    .themebtn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; cursor: pointer;
+      border: 1px solid var(--border-color); border-radius: var(--radius-md);
+      background: var(--bg-card); color: var(--text-main);
+    }
+    .themebtn svg { width: 18px; height: 18px; }
     .hub-container {
       max-width: 1040px;
       margin: 0 auto;
@@ -233,13 +246,13 @@
 
         grid.innerHTML = items.map(function(r) {
           var color = r.color || '#2563eb';
-          return '<a href="contenidos/' + r.slug + '.html" class="card-recurso">' +
+          return '<a href="' + r.path + '" class="card-recurso">' +
             '<div class="card-accent-bar" style="background:' + color + '"></div>' +
             '<div class="card-meta">' +
               '<span class="card-tag" style="color:' + color + '">' + (r.subject || 'General') + '</span>' +
               (r.course ? '<span class="card-course">' + r.course + '</span>' : '') +
             '</div>' +
-            '<h2 class="card-title">' + (r.title || r.slug) + '</h2>' +
+            '<h2 class="card-title">' + (r.title || r.id) + '</h2>' +
             '<p class="card-desc">' + (r.description || 'Práctica interactiva con 6 modos de estudio.') + '</p>' +
             '<div class="card-footer">' +
               '<span>' + (r.stats || '6 modos') + '</span>' +

@@ -1,0 +1,149 @@
+{
+ "slug": "materia",
+ "institucion": "Centro de ejemplo",
+ "asignatura": "Física y Química",
+ "curso": "3º ESO",
+ "titulo": "La materia",
+ "duracion": 50,
+ "calculadora": true,
+ "contenidos": {
+  "C1": "Densidad de la materia",
+  "C2": "Teoría cinético-molecular"
+ },
+ "criterios": {
+  "1.1": "Aplicar magnitudes y unidades",
+  "1.2": "Explicar fenómenos con modelos",
+  "2.1": "Resolver problemas y justificar la respuesta"
+ },
+ "ejercicios": [
+  {
+   "enunciado": "Densidad de los materiales",
+   "apartados": [
+    {
+     "letra": "a",
+     "texto": "Un bloque tiene una masa de 540 g y un volumen de 200 cm³. Calcula su densidad.",
+     "puntos": 1.5,
+     "solucion": "540 / 200 = 2,7 g/cm³",
+     "contenido": "C1",
+     "criterio": "1.1",
+     "dok": 1,
+     "lineas": 3
+    },
+    {
+     "letra": "b",
+     "texto": "Expresa esa densidad en kg/m³.",
+     "puntos": 1.5,
+     "solucion": "2,7 g/cm³ = 2700 kg/m³",
+     "contenido": "C1",
+     "criterio": "1.1",
+     "dok": 1,
+     "lineas": 3
+    }
+   ]
+  },
+  {
+   "enunciado": "Estados de la materia",
+   "apartados": [
+    {
+     "letra": "a",
+     "texto": "Explica con la teoría cinética por qué un gas se puede comprimir y un sólido casi no.",
+     "puntos": 2.0,
+     "solucion": "En un gas las partículas están muy separadas; en un sólido están casi en contacto.",
+     "contenido": "C2",
+     "criterio": "1.2",
+     "dok": 2,
+     "lineas": 5
+    },
+    {
+     "letra": "b",
+     "texto": "Nombra el cambio de estado que ocurre al empañarse un espejo.",
+     "puntos": 2.0,
+     "solucion": "Condensación",
+     "contenido": "C2",
+     "criterio": "1.2",
+     "dok": 2,
+     "lineas": 2
+    }
+   ]
+  },
+  {
+   "enunciado": "Identificar una sustancia",
+   "apartados": [
+    {
+     "letra": "a",
+     "texto": "Una pieza de 89 g desplaza 10 mL de agua. Decide si es cobre (8,9 g/cm³) o hierro (7,9 g/cm³) y justifícalo.",
+     "puntos": 3.0,
+     "solucion": "Es cobre: 89 / 10 = 8,9 g/cm³",
+     "contenido": "C1",
+     "criterio": "2.1",
+     "dok": 3,
+     "lineas": 6,
+     "pista": "El agua desplazada te da el volumen."
+    }
+   ]
+  }
+ ],
+ "modelo_practica": [
+  {
+   "enunciado": "Densidad de los materiales",
+   "apartados": [
+    {
+     "letra": "a",
+     "texto": "Una piedra tiene una masa de 300 g y un volumen de 120 cm³. Calcula su densidad.",
+     "solucion": "300 / 120 = 2,5 g/cm³",
+     "contenido": "C1",
+     "criterio": "1.1",
+     "dok": 1,
+     "lineas": 3
+    },
+    {
+     "letra": "b",
+     "texto": "Pasa a kg/m³ la densidad de la piedra.",
+     "solucion": "2500 kg/m³",
+     "contenido": "C1",
+     "criterio": "1.1",
+     "dok": 1,
+     "lineas": 3
+    }
+   ]
+  },
+  {
+   "enunciado": "Estados de la materia",
+   "apartados": [
+    {
+     "letra": "a",
+     "texto": "Explica por qué un líquido adopta la forma del recipiente.",
+     "solucion": "Sus partículas pueden deslizarse unas sobre otras.",
+     "contenido": "C2",
+     "criterio": "1.2",
+     "dok": 2,
+     "lineas": 5
+    },
+    {
+     "letra": "b",
+     "texto": "¿Qué cambio de estado ocurre al secarse la ropa?",
+     "solucion": "Evaporación",
+     "contenido": "C2",
+     "criterio": "1.2",
+     "dok": 2,
+     "lineas": 2
+    }
+   ]
+  },
+  {
+   "enunciado": "Identificar una sustancia",
+   "apartados": [
+    {
+     "letra": "a",
+     "texto": "Una bola de 27 g desplaza 10 mL de agua. ¿De qué metal puede ser?",
+     "solucion": "Aluminio: 2,7 g/cm³",
+     "contenido": "C1",
+     "criterio": "2.1",
+     "dok": 3,
+     "lineas": 6,
+     "pista": "Calcula la densidad y compárala."
+    }
+   ]
+  }
+ ]
+}

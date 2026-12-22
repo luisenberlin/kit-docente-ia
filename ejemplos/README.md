@@ -2,10 +2,11 @@
 
 Esta carpeta contiene un caso real completo de Física y Química de 3º ESO («El Átomo y la Materia») para ilustrar cómo se estructura cada componente del kit.
 
-## Contenido de la carpeta
-- **`01-recurso-interactivo/`**: Contiene el archivo de datos `data-atomo-y-materia.js` y su página web asociada (también copiados en `web/contenidos/` para probarlos inmediatamente).
-- **`02-examen-y-solucionario/`**: Guía del plano del examen y distribución DOK.
-- **`03-informe-y-refuerzo/`**: Ejemplos de datos de corrección (`plan.json`, `resultados.json`) para generar informes y tareas personalizadas.
+## Dónde está cada ejemplo
+
+- **Recurso interactivo**: `web/contenidos/atomo-y-materia.html` y `data-atomo-y-materia.js`.
+- **Examen y solucionario**: `skills/crear-examen/assets/ejemplo/examen.json`.
+- **Informes y hojas de refuerzo**: `skills/informe-examen/assets/ejemplo/` (datos inventados).
 
 ## Cómo probarlo
 1. Lanza el servidor local desde la raíz del kit:

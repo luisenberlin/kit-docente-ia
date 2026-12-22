@@ -64,12 +64,23 @@ Consulta `references/formato-documentos.md` para el detalle de maquetación:
 
 ## 5. Compilación y Generación (`scripts/generar_odt.py`)
 
-Para exportar los documentos a formato ODT editable:
+Escribe los datos en un JSON y ejecuta:
 
-1. Genera las estructuras DOCX intermedias con `python-docx` asegurando idioma `es-ES`.
-2. Convierte a ODT mediante LibreOffice headless:
-   ```bash
-   python3 skills/crear-examen/scripts/generar_odt.py --input <datos_examen.json> --output-dir examenes/
-   ```
+```bash
+python3 skills/crear-examen/scripts/generar_odt.py --input <datos_examen.json> --output-dir examenes/
+```
 
-3. Confirma al usuario la ubicación de los archivos generados en `examenes/`.
+Hay un ejemplo completo en `assets/ejemplo/examen.json`. Campos:
+
+| Campo | Contenido |
+|---|---|
+| `slug`, `institucion`, `asignatura`, `curso`, `titulo` | Cabecera y nombre de los ficheros |
+| `duracion`, `calculadora`, `instrucciones` | Instrucciones del examen |
+| `contenidos`, `criterios` | `{código: descripción}` para las tablas del solucionario |
+| `ejercicios[]` | `enunciado` y `apartados[]` del examen |
+| `apartados[]` | `letra`, `texto`, `solucion`, `puntos`, `contenido`, `criterio`, `dok`; opcionales `pista` y `lineas` (renglones para responder) |
+| `modelo_practica[]` | Igual que `ejercicios`, **con datos distintos**; no necesita `puntos`, `contenido`, `criterio` ni `dok` |
+
+El script no genera nada si falta el modelo de práctica o alguna solución, o si el examen no suma 10 puntos.
+
+Revisa los tres documentos y confirma al usuario su ubicación en `examenes/`.
