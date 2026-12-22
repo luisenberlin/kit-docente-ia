@@ -1,6 +1,6 @@
 # Kit Docente con IA · Starter Kit 🇪🇸
 
-[![Release](https://img.shields.io/badge/version-v1.0.0-blue.svg)](https://github.com/luisenberlin/kit-docente-ia/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/version-v1.0.1-blue.svg)](https://github.com/luisenberlin/kit-docente-ia/releases/tag/v1.0.1)
 [![Libre, sin dependencias](https://img.shields.io/badge/LibreSinDependencias-100%25-success.svg)](#arquitectura)
 [![Languages: Spanish / English](https://img.shields.io/badge/docs-Espa%C3%B1ol%20%7C%20English-informational.svg)](README_EN.md)
 

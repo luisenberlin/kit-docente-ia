@@ -1,6 +1,6 @@
 # AI Teaching Kit · Starter Kit 🇬🇧
 
-[![Release](https://img.shields.io/badge/version-v1.0.0-blue.svg)](https://github.com/luisenberlin/kit-docente-ia/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/version-v1.0.1-blue.svg)](https://github.com/luisenberlin/kit-docente-ia/releases/tag/v1.0.1)
 [![License: MIT](https://img.shields.io/badge/License-MIT-success.svg)](LICENSE)
 [![Languages: Spanish / English](https://img.shields.io/badge/docs-English%20%7C%20Espa%C3%B1ol-informational.svg)](README.md)
 
